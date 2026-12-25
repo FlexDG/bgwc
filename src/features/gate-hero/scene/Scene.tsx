@@ -34,7 +34,9 @@ export function Scene({ progress, dpr, small = false, children, onReady, onLost 
     scene.background = night;
     // Asking for shader errors makes the browser wait for the driver, which Warmup avoids.
     gl.debug.checkShaderErrors = process.env.NODE_ENV === "development";
-    gl.domElement.addEventListener("webglcontextlost", () => onLost?.(), { once: true });
+    const canvas = gl.domElement;
+    // Leaving the page ends the context on purpose, after the canvas is gone. Only a loss on the page is a failure.
+    canvas.addEventListener("webglcontextlost", () => canvas.isConnected && onLost?.(), { once: true });
     setTimeout(() => setInvalidate(() => redraw));
   };
 

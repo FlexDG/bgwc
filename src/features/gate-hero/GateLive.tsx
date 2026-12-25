@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, type RefObject } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { SceneBoundary } from "./SceneBoundary";
 import { giveUpOn3d } from "./useDeviceTier";
@@ -15,8 +15,8 @@ type GateLiveProps = {
   live: boolean;
   lite: boolean;
   paused: boolean;
-  /** The motion code has arrived. */
-  onLoaded: () => void;
+  /** The motion code has arrived. Returns its clean-up. */
+  onLoaded: () => () => void;
   /** The first image of the scene is on screen. */
   onReady: () => void;
 };
@@ -25,7 +25,8 @@ type GateLiveProps = {
 export function GateLive({ root, live, lite, paused, onLoaded, onReady }: GateLiveProps) {
   const { trigger, progress, frames, connectScene } = useGateTimeline(root, live);
   useStops(trigger, live);
-  useEffect(onLoaded, [onLoaded]);
+  // Before the paint, but not during the first render: the timeline needs the section, which React attaches in between.
+  useLayoutEffect(onLoaded, [onLoaded]);
 
   // Pinning moves the whole page below it. Everything down there that follows the scroll has to be measured again.
   useEffect(() => {

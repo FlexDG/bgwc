@@ -139,6 +139,45 @@ test.describe("with 3D", () => {
     problems.length = 0; // three.js reports the lost context itself
   });
 
+  /** "Ready" only says that something was drawn. The layers taking turns shows that the scroll drives the scene. */
+  const expectWorkingGate = async (page: Page) => {
+    await expect(gate(page)).toHaveAttribute("data-scene", "ready", { timeout: 45_000 });
+    const goTo = (share: number) => page.evaluate((at) => scrollTo({ top: at * (document.querySelector("#gate")!.clientHeight - innerHeight), behavior: "instant" }), share);
+    await goTo(0);
+    await expect(page.locator('[data-layer="b"]')).toBeHidden();
+    await expect(page.locator('[data-layer="a"]')).toHaveJSProperty("inert", false);
+    await expectTimesOnFirstScreen(page);
+    await goTo(0.42);
+    await expect(page.locator('[data-layer="b"]')).toBeVisible();
+    await expect(page.locator('[data-layer="a"]')).toHaveJSProperty("inert", true);
+    await goTo(1);
+    await expect(page.locator("[data-stage]")).toBeHidden();
+  };
+
+  test("the 3D is there again after a visit to another page", async ({ page }) => {
+    await gate(page).getByRole("link", { name: "Plan your Sunday" }).first().click();
+    await expect(page).toHaveURL(/\/visit$/);
+    // The scene cleans up half a second after it has left the page. That must not count as a failure.
+    await page.waitForTimeout(1500);
+    await page.getByRole("link", { name: "Beautiful Gate Worship Center, home" }).click();
+    await expectWorkingGate(page);
+  });
+
+  test("the Back button returns to the same place, with the 3D above it", async ({ page }) => {
+    const card = page.locator("[data-photo]").last().locator("xpath=ancestor::li").getByRole("link");
+    await card.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    const top = () => card.evaluate((element) => element.getBoundingClientRect().top);
+    const before = await top();
+    await card.click();
+    await expect(page).toHaveURL(/\/join/);
+    await page.waitForTimeout(1500);
+    await page.goBack();
+    await expect(gate(page)).toHaveAttribute("data-scene", "ready", { timeout: 45_000 });
+    expect(Math.abs((await top()) - before)).toBeLessThan(60);
+    await expectWorkingGate(page);
+  });
+
   test("the intro can be skipped from the keyboard", async ({ page }) => {
     const skip = page.getByRole("link", { name: "Skip the intro" });
     await skip.focus();

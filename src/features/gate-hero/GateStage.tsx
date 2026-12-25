@@ -11,6 +11,10 @@ const GateLive = dynamic(() => import("./GateLive").then((module) => module.Gate
 
 /** Pinning adds height, so it may only begin while the visitor is still within this part of the first screen. */
 const STILL_AT_TOP = 0.1;
+const isAtTop = () => window.scrollY <= window.innerHeight * STILL_AT_TOP;
+
+/** The stage was pinned earlier in this visit. Coming back, it is pinned before the first paint, so nothing moves. */
+let pinnedBefore = false;
 
 /**
  * Starts as the static page the server sent. If the device can handle it, the same markup becomes a pinned stage
@@ -25,8 +29,16 @@ export function GateStage({ children }: { children: ReactNode }) {
   const live = capable && stage !== "static";
 
   const onLoaded = useCallback(() => {
-    // Somebody already reading further down must not be pushed around. They keep the static page.
-    if (window.scrollY <= window.innerHeight * STILL_AT_TOP) setStage("live");
+    // Somebody already reading further down must not be pushed around. They keep the static page until they are back up.
+    const pin = () => {
+      if (!pinnedBefore && !isAtTop()) return;
+      window.removeEventListener("scroll", pin);
+      pinnedBefore = true;
+      setStage((now) => (now === "static" ? "live" : now));
+    };
+    window.addEventListener("scroll", pin, { passive: true });
+    pin();
+    return () => window.removeEventListener("scroll", pin);
   }, []);
   const onReady = useCallback(() => setStage("ready"), []);
 
