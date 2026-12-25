@@ -5,7 +5,7 @@ import { frontIsOut, inFront, inWhite, layerAt, letterOrder, nextStop, stops, to
 import { pickTier, type Device } from "@/features/gate-hero/useDeviceTier";
 
 describe("device tier", () => {
-  const desktop: Device = { reducedMotion: false, saveData: false, goodWebgl: true, memory: 8, cores: 8, width: 1080 };
+  const desktop: Device = { reducedMotion: false, saveData: false, webgl: "good", memory: 8, cores: 8, width: 1080 };
 
   it.each<[string, Partial<Device>, string]>([
     ["a capable computer", {}, "full"],
@@ -15,7 +15,11 @@ describe("device tier", () => {
     ["a phone", { width: 360 }, "lite"],
     ["reduced motion", { reducedMotion: true }, "static"],
     ["Save-Data", { saveData: true }, "static"],
-    ["no or slow WebGL", { goodWebgl: false }, "static"],
+    ["no WebGL", { webgl: "none" }, "static"],
+    ["software rendering", { webgl: "slow" }, "static"],
+    ["reduced motion, but asked for the 3D", { reducedMotion: true, asked: true }, "full"],
+    ["software rendering, but asked for the 3D", { webgl: "slow", asked: true }, "lite"],
+    ["no WebGL, whatever was asked", { webgl: "none", asked: true }, "static"],
   ])("%s", (_, change, tier) => expect(pickTier({ ...desktop, ...change })).toBe(tier));
 });
 

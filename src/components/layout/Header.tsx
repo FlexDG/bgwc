@@ -10,7 +10,8 @@ type HeaderProps = { site: Site; nav: NavItem[]; services: Service[]; cta: strin
 
 export function Header({ site, nav, services, cta }: HeaderProps) {
   return (
-    <header id={HEADER_ID} data-theme="night" className="fixed inset-x-0 top-0 z-header h-(--header)">
+    // The theme may already have been set before React arrives.
+    <header id={HEADER_ID} data-theme="night" suppressHydrationWarning className="fixed inset-x-0 top-0 z-header h-(--header)">
       <div className="wrap flex h-full max-w-none items-center justify-between gap-6">
         <Link href="/" className="flex min-h-11 items-center gap-3" aria-label={`${site.name}, home`}>
           <LogoMark className="size-9" />

@@ -6,11 +6,24 @@
 @custom-variant live (&:where([data-gate="live"] *));
 @custom-variant static-gate (&:where([data-gate="static"] *));
 @custom-variant scene-ready (&:where([data-scene="ready"] *));
+/* A phone held sideways. */
+@custom-variant low (@media (orientation: landscape) and (max-height: 30rem));
 
 @layer components {
   /* The next section waits under the pinned stage, so the opening doorway shows it and nothing has to be swapped. */
   [data-gate="live"] {
+    z-index: var(--z-index-content);
+    height: 300svh;
     background: transparent;
+    pointer-events: none;
+
+    @variant md {
+      height: 400svh;
+    }
+
+    & > * {
+      pointer-events: auto;
+    }
   }
 
   [data-gate="live"] + section {

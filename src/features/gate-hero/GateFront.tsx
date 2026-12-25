@@ -3,14 +3,14 @@ import type { Photo as PhotoData, Service, Site } from "@/lib/schemas";
 
 type GateFrontProps = { wordmark: string; sub: string; services: Service[]; site: Site; photo: PhotoData | null };
 
-/** The front gate. Without 3D it is a normal block built around the real photo. */
+/** The front gate. Without 3D it is a normal block built around the real photo. On the stage the timeline shows it. */
 export function GateFront({ wordmark, sub, services, site, photo }: GateFrontProps) {
   const captions = [...services.map(({ id, time, name }) => ({ id, big: time, small: name })), { id: "place", big: site.address.area.split(", ")[0], small: site.address.city }];
 
   return (
     <div
       data-layer="b"
-      className="relative grid h-svh max-h-[70rem] grid-rows-[auto_1fr_auto] overflow-clip pt-(--header) static-gate:mt-8 live:absolute live:inset-x-0 live:top-0 live:max-h-none"
+      className="relative grid h-svh max-h-[70rem] grid-rows-[auto_1fr_auto] overflow-clip pt-(--header) static-gate:mt-8 live:invisible live:absolute live:inset-x-0 live:top-0 live:max-h-none"
     >
       <div className="wrap relative z-content max-w-none pt-2">
         <p className="overflow-clip">

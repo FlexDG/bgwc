@@ -7,7 +7,8 @@ import { poses, silhouette } from "./scene/framing";
  * runs on such a screen, so that it stays where it is when the scene takes over.
  */
 export const posters = {
-  wide: { margin: { left: 1.2, right: 0.6, top: 1.25, bottom: 1.3 }, lane: 10.4 },
+  // Low and very wide windows need the most at the sides. tests/e2e/first-load.spec.ts goes through the sizes.
+  wide: { margin: { left: 2.5, right: 1.15, top: 0.75, bottom: 0.9 }, lane: 11.8 },
   tall: { margin: { left: 0.45, right: 0.45, top: 2.1, bottom: 1.5 }, lane: 5.7 },
 } as const;
 export type PosterKind = keyof typeof posters;

@@ -17,7 +17,7 @@ type PeopleProps = { progress: RefObject<GateProgress>; small: boolean; /** A so
 
 /** A few people arriving and talking. They leave the picture as the camera sets off for the door. */
 export function People({ progress, small, glow }: PeopleProps) {
-  const map = useSceneTexture(small ? "people-small.avif" : "people.avif");
+  const map = useSceneTexture("people", small);
   const material = useMemo(() => cutoutMaterial(map), [map]);
   const geometry = useMemo(() => cutoutGeometry(crowd), []);
   const shadows = useRef<InstancedMesh<PlaneGeometry, MeshBasicMaterial>>(null);

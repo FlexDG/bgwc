@@ -36,7 +36,7 @@ const fragmentShader = /* glsl */ `
 
 /** The last light after sunset, with slowly moving clouds. */
 export function Sky() {
-  const map = useSceneTexture("sky.webp", MirroredRepeatWrapping);
+  const map = useSceneTexture("sky", false, MirroredRepeatWrapping);
   const material = useMemo(
     () => new ShaderMaterial({ vertexShader, fragmentShader, uniforms: { map: { value: map }, time: clock }, side: BackSide, depthWrite: false }),
     [map],

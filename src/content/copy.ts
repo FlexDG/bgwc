@@ -8,6 +8,8 @@ export const copy = {
     "What started as a Bible study in a family garage is now a church in Mabalacat City. Join us this Sunday.",
   ),
   heroCta: draft("Plan your Sunday"),
+  /** Shown when a setting on the device has turned the 3D off. */
+  heroIn3d: draft("View in 3D"),
   heroMusic: draft("Original songs, coming soon"),
   frontWordmark: draft("Beautiful Gate"),
   frontSub: draft("Worship Center, Mabalacat City"),

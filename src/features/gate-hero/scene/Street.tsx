@@ -56,7 +56,7 @@ const fragmentShader = /* glsl */ `
 
 /** Dry, rough, dark asphalt with a yellow lane line. Matte: nothing shines or mirrors in it. */
 export function Street({ progress, small }: { progress: RefObject<GateProgress>; small: boolean }) {
-  const map = useSceneTexture(small ? "road-small.avif" : "road.avif", RepeatWrapping);
+  const map = useSceneTexture("road", small, RepeatWrapping);
   const material = useRef<ShaderMaterial>(null);
   const uniforms = useMemo(() => ({ map: { value: map }, lamp: { value: lampGlow }, paint: { value: lanePaint }, lane: { value: 0 } }), [map]);
 

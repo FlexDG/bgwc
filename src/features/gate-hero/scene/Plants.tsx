@@ -7,7 +7,7 @@ import { useSceneTexture } from "./useSceneTexture";
 
 /** Every tree and hedge: real plants, photographed from 3D scans (see docs/assets.md), in one draw call. */
 export function Plants({ small }: { small: boolean }) {
-  const map = useSceneTexture(small ? "plants-small.avif" : "plants.avif");
+  const map = useSceneTexture("plants", small);
   const material = useMemo(() => cutoutMaterial(map), [map]);
   const geometry = useMemo(() => {
     const made = cutoutGeometry(plants.length);

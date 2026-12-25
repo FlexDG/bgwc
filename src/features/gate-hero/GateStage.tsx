@@ -1,46 +1,59 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { SkipLink } from "@/components/layout/SkipLink";
-import { cn } from "@/lib/cn";
+import { canPin } from "./canPin";
+import { FirstPaintScript } from "./FirstPaintScript";
 import { MotionToggle } from "./MotionToggle";
 import { useDeviceTier } from "./useDeviceTier";
 
 const GateLive = dynamic(() => import("./GateLive").then((module) => module.GateLive), { ssr: false });
 
-/** Pinning adds height, so it may only begin while the visitor is still within this part of the first screen. */
+/** Pinning adds height, so later on it may only begin while the visitor is within this part of the first screen. */
 const STILL_AT_TOP = 0.1;
 const isAtTop = () => window.scrollY <= window.innerHeight * STILL_AT_TOP;
 
-/** The stage was pinned earlier in this visit. Coming back, it is pinned before the first paint, so nothing moves. */
-let pinnedBefore = false;
-
 /**
- * Starts as the static page the server sent. If the device can handle it, the same markup becomes a pinned stage
- * and the 3D scene loads behind it. Any failure goes back to the static page.
+ * A pinned stage from the first paint on where the 3D will probably run, otherwise the static page the server sent.
+ * The 3D scene loads behind the same markup. Any failure goes back to the static page.
  */
 export function GateStage({ children }: { children: ReactNode }) {
   const root = useRef<HTMLElement>(null);
-  const [stage, setStage] = useState<"static" | "live" | "ready">("static");
+  const [pinned, setPinned] = useState(false);
+  const [ready, setReady] = useState(false);
   const [paused, setPaused] = useState(false);
   const tier = useDeviceTier();
-  const capable = tier !== null && tier !== "static";
-  const live = capable && stage !== "static";
+  const live = pinned && tier !== "static";
+
+  useLayoutEffect(() => {
+    if (root.current?.dataset.gate === "live" || canPin()) setPinned(true);
+  }, []);
+
+  // The static page is shorter. Whoever was inside the stage must not find themselves in the middle of the page.
+  useLayoutEffect(() => {
+    const section = root.current;
+    if (!live || !section) return;
+    const { offsetHeight } = section;
+    return () => {
+      setReady(false);
+      const leavingThePage = section.dataset.gate === "live";
+      if (!leavingThePage && window.scrollY < offsetHeight) window.scrollTo({ top: 0, behavior: "instant" });
+    };
+  }, [live]);
 
   const onLoaded = useCallback(() => {
     // Somebody already reading further down must not be pushed around. They keep the static page until they are back up.
     const pin = () => {
-      if (!pinnedBefore && !isAtTop()) return;
+      if (!isAtTop()) return;
       window.removeEventListener("scroll", pin);
-      pinnedBefore = true;
-      setStage((now) => (now === "static" ? "live" : now));
+      setPinned(true);
     };
     window.addEventListener("scroll", pin, { passive: true });
     pin();
     return () => window.removeEventListener("scroll", pin);
   }, []);
-  const onReady = useCallback(() => setStage("ready"), []);
+  const onReady = useCallback(() => setReady(true), []);
 
   return (
     <section
@@ -48,13 +61,15 @@ export function GateStage({ children }: { children: ReactNode }) {
       id="gate"
       data-theme="night"
       data-gate={live ? "live" : "static"}
-      data-scene={live && stage === "ready" ? "ready" : undefined}
-      className={cn("relative", live && "pointer-events-none z-content h-[300svh] bg-transparent md:h-[400svh] [&>*]:pointer-events-auto")}
+      data-scene={live && ready ? "ready" : undefined}
+      className="relative"
+      suppressHydrationWarning
     >
+      <FirstPaintScript />
       <div data-header-top data-header-theme="sky" aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-10" />
       <SkipLink href="#statement">Skip the intro</SkipLink>
       <div data-stage className="live:sticky live:top-0 live:h-lvh live:overflow-clip live:bg-night">
-        {capable && <GateLive root={root} live={live} lite={tier === "lite"} paused={paused} onLoaded={onLoaded} onReady={onReady} />}
+        {tier !== "static" && <GateLive root={root} live={live} tier={tier} paused={paused} onLoaded={onLoaded} onReady={onReady} />}
         {children}
         <MotionToggle paused={paused} onChange={setPaused} />
       </div>

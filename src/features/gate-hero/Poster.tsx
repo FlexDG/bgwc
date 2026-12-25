@@ -1,6 +1,7 @@
 import { getImageProps } from "next/image";
 import tall from "../../../public/images/hero/evening-tall.jpg";
 import wide from "../../../public/images/hero/evening-wide.jpg";
+import previews from "./previews.json";
 import { buildingAspect, posters, type PosterKind } from "./posters";
 
 /** One transparent pixel. */
@@ -10,9 +11,13 @@ const files = { wide, tall };
 
 const percent = (value: number) => `${value * 100}%`;
 
+/**
+ * Place and preview. The preview is a few pixels that come with the page, so that the evening is there before the
+ * picture is.
+ */
 function pictureStyle(kind: PosterKind) {
   const { left, right, top, bottom } = posters[kind].margin;
-  return { left: percent(-left), top: percent(-top), width: percent(1 + left + right), height: percent(1 + top + bottom) };
+  return { left: percent(-left), top: percent(-top), width: percent(1 + left + right), height: percent(1 + top + bottom), backgroundImage: `url(${previews[kind]})`, backgroundSize: "100% 100%" };
 }
 
 /** `sizes` counts the margins, because the picture is much larger than the building in it. */
