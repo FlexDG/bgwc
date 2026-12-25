@@ -1,0 +1,37 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# working notes and AI tool files: kept on this computer only
+docs/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+.claude/
+
+# local tool settings
+.vercel
+
+# dependencies and build output
+node_modules/
+.next/
+out/
+build/
+coverage/
+playwright-report/
+test-results/
+.lighthouse/
+*.log
+*.tsbuildinfo
+next-env.d.ts
+
+# original photos (may carry metadata and show minors); public/ holds the optimized copies
+church_images/
+assets-source/
+
+# OS
+.DS_Store
+Thumbs.db

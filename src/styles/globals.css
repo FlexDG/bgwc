@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./components.css";
+
+/* The gate sequence: `live:` applies while it is a pinned 3D stage, `static-gate:` while it is a normal page. */
+@custom-variant live (&:where([data-gate="live"] *));
+@custom-variant static-gate (&:where([data-gate="static"] *));
+@custom-variant scene-ready (&:where([data-scene="ready"] *));
+
+@layer components {
+  /* The next section waits under the pinned stage, so the opening doorway shows it and nothing has to be swapped. */
+  [data-gate="live"] {
+    background: transparent;
+  }
+
+  [data-gate="live"] + section {
+    margin-top: -100lvh;
+  }
+
+  /* The doorway opens before that section has scrolled up to it. Until then there is plain page behind it. */
+  [data-gate="live"] + section::before {
+    position: absolute;
+    inset: auto 0 100%;
+    height: 100lvh;
+    background: var(--bg);
+    content: "";
+  }
+
+  /* "Skip the intro" has to land exactly on it: any earlier and the stage still covers the page. */
+  [data-gate] + section {
+    scroll-margin-top: calc(-1 * (var(--header) + 1rem));
+  }
+}

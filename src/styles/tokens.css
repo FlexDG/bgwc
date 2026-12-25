@@ -1,0 +1,112 @@
+/* Every color, size, layer and duration the site uses. Components never write raw values. */
+@theme {
+  --color-*: initial;
+  /* from the logo */
+  --color-night: #030303;
+  --color-gold: #e6b05a;
+  --color-white: #fdfdfd;
+  /* derived for the site */
+  --color-paper: #ffffff;
+  --color-gold-ink: #8a5e12;
+  --color-surface: #161616;
+  --color-muted-dark: #b9b9be;
+  --color-muted: #55565c;
+  /* from the building */
+  --color-stone: #767a81;
+  --color-sand: #cfc4ae;
+
+  --font-display: var(--font-archivo), "Arial Black", Arial, sans-serif;
+  --font-sans: var(--font-onest), Arial, sans-serif;
+
+  /* "Beautiful Gate" is 8.7em wide at width 125, so one line fits at 10.4vw and two lines at 16.5vw. */
+  --text-wordmark: clamp(3rem, 16.5vw, 11rem);
+  --text-wordmark-line: clamp(6rem, 10.4vw, 17rem);
+  --text-display: clamp(2.5rem, 6vw, 5.5rem);
+  --text-statement: clamp(2.5rem, 5vw, 4.5rem);
+  /* "Christ" is about 3.6em wide. Three of these stand under each other, so the height of the screen counts too. */
+  --text-slogan: max(min(21vw, 13svh, 8rem), min(11vw, 21svh, 15rem));
+  --text-marker: clamp(2.5rem, 9vw, 8.5rem);
+  /* "10:00 AM" is about 4.6em wide and has to fit a third of the page. */
+  --text-times: clamp(2.5rem, 5.4vw, 5rem);
+  --text-title: clamp(1.75rem, 3.4vw, 3rem);
+  --text-lead: clamp(1.25rem, 2vw, 1.5rem);
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+
+  --radius-photo: 20px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+
+  --z-index-scene: 0;
+  --z-index-content: 10;
+  --z-index-header: 40;
+  --z-index-menu: 50;
+  --z-index-skip: 60;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.32, 0, 0.67, 0);
+}
+
+:root {
+  --gutter: clamp(1rem, 4vw, 3rem);
+  --section: clamp(4rem, 10vw, 9rem);
+  --header: 4rem;
+  --dur-fast: 200ms;
+  --dur-base: 500ms;
+  --dur-slow: 900ms;
+}
+
+/* Meaning, not color. A section picks a theme and everything inside it follows. */
+:root,
+[data-theme="night"] {
+  --bg: var(--color-night);
+  --fg: var(--color-white);
+  --fg-muted: var(--color-muted-dark);
+  --accent: var(--color-gold);
+  --line: color-mix(in srgb, var(--color-white) 22%, var(--color-night));
+  --panel: var(--color-surface);
+  --button-bg: var(--color-gold);
+  --button-fg: var(--color-night);
+  --mark: var(--color-gold);
+}
+
+/* Night colors straight on a picture. Only for something that text never scrolls under. */
+[data-theme="sky"] {
+  --bg: transparent;
+}
+
+[data-theme="paper"] {
+  --bg: var(--color-paper);
+  --fg: var(--color-night);
+  --fg-muted: var(--color-muted);
+  --accent: var(--color-gold-ink);
+  --line: color-mix(in srgb, var(--color-night) 18%, var(--color-paper));
+  --panel: color-mix(in srgb, var(--color-sand) 30%, var(--color-paper));
+  --button-bg: var(--color-night);
+  --button-fg: var(--color-white);
+  --mark: var(--color-gold);
+}
+
+[data-theme="gold"] {
+  --bg: var(--color-gold);
+  --fg: var(--color-night);
+  --fg-muted: var(--color-night);
+  --accent: var(--color-night);
+  --line: color-mix(in srgb, var(--color-night) 35%, var(--color-gold));
+  --panel: var(--color-gold);
+  --button-bg: var(--color-night);
+  --button-fg: var(--color-gold);
+  /* The logo's gold half would vanish here. */
+  --mark: var(--color-white);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-accent: var(--accent);
+  --color-line: var(--line);
+  --color-panel: var(--panel);
+  --color-button-bg: var(--button-bg);
+  --color-button-fg: var(--button-fg);
+}
